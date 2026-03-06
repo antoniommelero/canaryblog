@@ -2,8 +2,11 @@ import { randomUUID } from 'crypto';
 import { Article, Author, ArticleStatus } from '../models/types.js';
 import { store } from '../db/inMemoryStore.js';
 import { logger } from '../utils/logger.js';
+import { ContentSecurityService } from './types.js';
 
 export class ArticleService {
+  constructor(private securityService?: ContentSecurityService) {}
+
   /**
    * Create a new article in draft status
    */
@@ -139,7 +142,9 @@ export class ArticleService {
     // Update article
     const updatedArticle: Article = {
       ...article,
-      ...updates,
+      ...Object.fromEntries(
+        Object.entries(updates).filter(([_, value]) => value !== undefined)
+      ),
       updatedAt: new Date().toISOString(),
     };
 
@@ -280,6 +285,55 @@ export class ArticleService {
     store.saveArticle(updatedArticle);
     logger.info(`Article rejected: ${id}`, { reason });
     return updatedArticle;
+  }
+
+  /**
+   * Analyze article content and automatically approve or reject based on security score
+   * This is called after article is submitted for review
+   */
+  async analyzeAndAutoReview(id: string): Promise<Article> {
+    if (!this.securityService) {
+      logger.warn('No security service configured, skipping auto-review', { articleId: id });
+      return this.getArticle(id) || null as any;
+    }
+
+    const article = store.getArticle(id);
+    if (!article) {
+      throw new Error(`Article not found: ${id}`);
+    }
+
+    if (article.status !== 'pending') {
+      throw new Error(
+        `Cannot analyze ${article.status} article. Only pending articles can be analyzed.`
+      );
+    }
+
+    try {
+      // Analyze content
+      const analysis = await this.securityService.analyzeContent(article.content);
+      const config = store.getConfig();
+
+      // Log analysis result
+      logger.info(`Content security analysis completed for article ${id}`, {
+        score: analysis.score,
+        threshold: config.minContentSecurityScore,
+        isSafe: analysis.isSafe,
+      });
+
+      // Auto-approve if score meets threshold
+      if (analysis.score >= config.minContentSecurityScore) {
+        return this.approveArticle(id);
+      } else {
+        // Auto-reject if score below threshold
+        return this.rejectArticle(id, 
+          `Content security score ${analysis.score.toFixed(2)} below threshold ${config.minContentSecurityScore}`
+        );
+      }
+    } catch (error) {
+      logger.error(`Failed to analyze article ${id}`, { error: (error as Error).message });
+      // On analysis failure, keep article in pending state for manual review
+      throw new Error(`Security analysis failed: ${(error as Error).message}`);
+    }
   }
 
   // Helper methods

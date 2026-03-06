@@ -26,6 +26,29 @@ router.get('/config', (req: Request, res: Response) => {
 });
 
 /**
+ * GET /api/config/limits - Get platform content limits
+ */
+router.get('/config/limits', (req: Request, res: Response) => {
+  try {
+    const config = configService.getConfig();
+
+    res.json({
+      data: {
+        maxArticleLength: config.maxArticleLength,
+        maxTagsPerArticle: config.maxTagsPerArticle,
+        minContentSecurityScore: config.minContentSecurityScore,
+      },
+      success: true,
+    });
+  } catch (error: any) {
+    logger.error('Config limits retrieval failed', { error: error.message });
+    res.status(500).json(
+      formatErrorResponse('INTERNAL_ERROR', 'Failed to retrieve configuration limits')
+    );
+  }
+});
+
+/**
  * PUT /api/config - Update platform configuration
  */
 router.put('/config', (req: Request, res: Response) => {

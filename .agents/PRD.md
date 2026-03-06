@@ -69,7 +69,7 @@ Use in-memory data structures for persistence during the initial phase (no datab
 
 ### TR3: External Service Integration Pattern
 Design a mockable integration pattern for the content security analysis service that allows easy substitution between mock implementation and real service without code changes.
-- **Status**: Planned
+- **Status**: Verified
 - **Spec**: [feat-external-service-integration.spec.md](.agents/specs/feat-external-service-integration.spec.md)
 
 ### TR4: Input Validation and Error Handling

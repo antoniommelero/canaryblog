@@ -5,7 +5,10 @@ import { logger } from '../utils/logger.js';
 import { formatErrorResponse, validateEmail, validateTags } from '../utils/validation.js';
 
 const router = Router();
-const articleService = new ArticleService();
+import { SecurityServiceFactory } from '../services/SecurityServiceFactory.js';
+
+const securityService = SecurityServiceFactory.createService();
+const articleService = new ArticleService(securityService);
 const configService = new ConfigService();
 
 /**
@@ -237,6 +240,15 @@ router.put('/articles/:id', (req: Request, res: Response) => {
 router.post('/articles/:id/submit', (req: Request, res: Response) => {
   try {
     const article = articleService.submitForReview(req.params.id);
+
+    // trigger asynchronous analysis, do not block response
+    (async () => {
+      try {
+        await articleService.analyzeAndAutoReview(article.id);
+      } catch (err) {
+        logger.warn('Auto review failed, article remains pending', { error: (err as Error).message, articleId: article.id });
+      }
+    })();
 
     res.json({
       data: article,
