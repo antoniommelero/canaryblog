@@ -59,15 +59,18 @@ These settings apply globally across all articles and authors.
 
 ### TR1: RESTful API Architecture
 Implement a clean REST API with standard HTTP methods (POST, GET, PUT) for article and author management. The API should support filtering, pagination, and proper HTTP status codes with meaningful error responses.
-- **Status**: NotStarted
+- **Status**: Planned
+- **Spec**: [feat-rest-api-architecture.spec.md](.agents/specs/feat-rest-api-architecture.spec.md)
 
 ### TR2: In-Memory Data Storage
 Use in-memory data structures for persistence during the initial phase (no database required). Data should be properly structured to support efficient queries for articles by author, category, status, and date.
-- **Status**: NotStarted
+- **Status**: Planned
+- **Spec**: [feat-in-memory-storage.spec.md](.agents/specs/feat-in-memory-storage.spec.md)
 
 ### TR3: External Service Integration Pattern
 Design a mockable integration pattern for the content security analysis service that allows easy substitution between mock implementation and real service without code changes.
-- **Status**: NotStarted
+- **Status**: Planned
+- **Spec**: [feat-external-service-integration.spec.md](.agents/specs/feat-external-service-integration.spec.md)
 
 ### TR4: Input Validation and Error Handling
 Implement comprehensive input validation for:
@@ -76,4 +79,5 @@ Implement comprehensive input validation for:
 - Duplicate slug prevention
 - Character requirements for slugs and identifiers
 Provide clear, actionable error messages for all validation failures.
-- **Status**: NotStarted
+- **Status**: Planned
+- **Spec**: [feat-input-validation-error-handling.spec.md](.agents/specs/feat-input-validation-error-handling.spec.md)
