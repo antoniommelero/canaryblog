@@ -27,7 +27,8 @@ AutoBlog solves the challenge of content safety and quality control for individu
 
 ### FR1: Article Management with Categories and Tags
 Articles are created with mandatory category classification and optional tags for better organization. Each article has configurable character limits and tag limits enforced platform-wide. Articles include descriptive metadata (title, content, author) used to generate URL-friendly slugs combining publication date and title.
-- **Status**: NotStarted
+- **Status**: Planned
+- **Spec**: [feat-article-management.spec.md](.agents/specs/feat-article-management.spec.md)
 
 ### FR2: Article Lifecycle and Approval Workflow
 Articles follow a strict state cycle: Draft → Pending → Published/Rejected. Authors submit drafts for review, which automatically triggers content analysis. Articles move to Pending state awaiting moderation results, then transition to Published if approved or Rejected if content safety score is insufficient.
