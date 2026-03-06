@@ -290,22 +290,23 @@ export class ArticleService {
   /**
    * Analyze article content and automatically approve or reject based on security score
    * This is called after article is submitted for review
+   * Returns the updated article or null if analysis failed (article remains pending)
    */
-  async analyzeAndAutoReview(id: string): Promise<Article> {
+  async analyzeAndAutoReview(id: string): Promise<Article | null> {
     if (!this.securityService) {
       logger.warn('No security service configured, skipping auto-review', { articleId: id });
-      return this.getArticle(id) || null as any;
+      return null;
     }
 
     const article = store.getArticle(id);
     if (!article) {
-      throw new Error(`Article not found: ${id}`);
+      logger.error('Article not found for analysis', { articleId: id });
+      return null;
     }
 
     if (article.status !== 'pending') {
-      throw new Error(
-        `Cannot analyze ${article.status} article. Only pending articles can be analyzed.`
-      );
+      logger.warn('Article not in pending status, skipping analysis', { articleId: id, status: article.status });
+      return null;
     }
 
     try {
@@ -331,8 +332,8 @@ export class ArticleService {
       }
     } catch (error) {
       logger.error(`Failed to analyze article ${id}`, { error: (error as Error).message });
-      // On analysis failure, keep article in pending state for manual review
-      throw new Error(`Security analysis failed: ${(error as Error).message}`);
+      // Return null on analysis failure - article remains pending for manual review
+      return null;
     }
   }
 

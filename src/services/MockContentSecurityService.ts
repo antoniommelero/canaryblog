@@ -1,13 +1,15 @@
 import { ContentSecurityService, SecurityAnalysisResult, SecurityServiceConfig } from './types.js';
 import { logger } from '../utils/logger.js';
+import { sleep } from '../utils/common.js';
+import { MOCK_SERVICE_CONSTANTS } from './mockConstants.js';
 
 /**
  * Mock implementation of ContentSecurityService for development and testing
  * Returns configurable security scores without calling external services
  */
 export class MockContentSecurityService implements ContentSecurityService {
-  private defaultScore: number = 0.8; // Default safe score
-  private delay: number = 100; // Simulate network delay in ms
+  private defaultScore: number = MOCK_SERVICE_CONSTANTS.DEFAULT_SCORE; // Default safe score
+  private delay: number = MOCK_SERVICE_CONSTANTS.DEFAULT_DELAY_MS; // Simulate network delay in ms
   private failureMode: boolean = false;
 
   constructor(private config: SecurityServiceConfig) {}
@@ -17,8 +19,17 @@ export class MockContentSecurityService implements ContentSecurityService {
    * Can be configured for different test scenarios
    */
   async analyzeContent(content: string): Promise<SecurityAnalysisResult> {
+    // Input validation
+    if (!content || typeof content !== 'string') {
+      throw new Error('Content must be a non-empty string');
+    }
+
+    if (content.length > 10000) { // Reasonable limit for mock service
+      throw new Error('Content exceeds maximum length for analysis');
+    }
+
     // Simulate network delay
-    await this.sleep(this.delay);
+    await sleep(this.delay);
 
     // Simulate service failure if enabled
     if (this.failureMode) {
@@ -30,11 +41,11 @@ export class MockContentSecurityService implements ContentSecurityService {
 
     return {
       score,
-      isSafe: score >= 0.7, // Safety threshold
+      isSafe: score >= MOCK_SERVICE_CONSTANTS.SAFETY_THRESHOLD, // Safety threshold
       details: {
         toxicity: 1 - score,
         categories: this.detectCategories(content),
-        confidence: 0.95, // Mock confidence
+        confidence: MOCK_SERVICE_CONSTANTS.DEFAULT_CONFIDENCE, // Mock confidence
       },
     };
   }
@@ -63,44 +74,35 @@ export class MockContentSecurityService implements ContentSecurityService {
   // Private methods
   private calculateScore(content: string): number {
     // Simple heuristic: check for prohibited words
-    const prohibitedWords = ['spam', 'abuse', 'hate', 'violence', 'explicit'];
     const lowerContent = content.toLowerCase();
 
     let suspiciousCount = 0;
-    for (const word of prohibitedWords) {
+    for (const word of MOCK_SERVICE_CONSTANTS.PROHIBITED_WORDS) {
       const regex = new RegExp(`\\b${word}\\b`, 'g');
-      const matches = content.match(regex);
+      const matches = lowerContent.match(regex);
       if (matches) {
         suspiciousCount += matches.length;
       }
     }
 
     // Penalize based on suspicious words (max penalty 0.4)
-    const penalty = Math.min(0.4, suspiciousCount * 0.1);
+    const penalty = Math.min(MOCK_SERVICE_CONSTANTS.MAX_PENALTY, suspiciousCount * MOCK_SERVICE_CONSTANTS.PENALTY_PER_WORD);
     const calculatedScore = Math.max(0, 1 - penalty);
 
-    // Return pre-configured score if set, otherwise calculated
-    if (this.defaultScore !== 0.8) {
-      return this.defaultScore;
-    }
-
-    return calculatedScore;
+    // Return pre-configured score if set (for testing), otherwise calculated
+    return this.defaultScore !== MOCK_SERVICE_CONSTANTS.DEFAULT_SCORE ? this.defaultScore : calculatedScore;
   }
 
   private detectCategories(content: string): string[] {
     const categories: string[] = [];
     const lowerContent = content.toLowerCase();
 
-    if (lowerContent.includes('spam')) categories.push('spam');
-    if (lowerContent.includes('hate')) categories.push('hate_speech');
-    if (lowerContent.includes('violence')) categories.push('violence');
-    if (lowerContent.includes('adult')) categories.push('adult_content');
-    if (lowerContent.includes('harassment')) categories.push('harassment');
+    if (/\bspam\b/.test(lowerContent)) categories.push('spam');
+    if (/\bhate\b/.test(lowerContent)) categories.push('hate_speech');
+    if (/\bviolence\b/.test(lowerContent)) categories.push('violence');
+    if (/\badult\b/.test(lowerContent)) categories.push('adult_content');
+    if (/\bharassment\b/.test(lowerContent)) categories.push('harassment');
 
     return categories.length > 0 ? categories : ['safe'];
-  }
-
-  private sleep(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
   }
 }

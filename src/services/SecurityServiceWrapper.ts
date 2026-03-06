@@ -1,5 +1,6 @@
 import { ContentSecurityService, SecurityAnalysisResult, SecurityServiceConfig } from './types.js';
 import { logger } from '../utils/logger.js';
+import { sleep } from '../utils/common.js';
 
 /**
  * Wrapper around ContentSecurityService that adds:
@@ -44,7 +45,7 @@ export class SecurityServiceWrapper implements ContentSecurityService {
 
         // Wait before retry (exponential backoff)
         if (attempt < this.config.retries) {
-          await this.sleep(Math.pow(2, attempt - 1) * 100);
+          await sleep(Math.pow(2, attempt - 1) * 100);
         }
       }
     }
@@ -81,10 +82,4 @@ export class SecurityServiceWrapper implements ContentSecurityService {
     ]);
   }
 
-  /**
-   * Sleep helper
-   */
-  private sleep(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
 }
