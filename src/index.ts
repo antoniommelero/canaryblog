@@ -1,26 +1,55 @@
 ﻿import express from 'express';
 import { logger } from './utils/logger.js';
-import { db } from './db/inMemoryStore.js';
+import articlesRouter from './routes/articles.js';
+import configRouter from './routes/config.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Middleware
 app.use(express.json());
 
-app.get('/', (req, res) => {
-  logger.info('Root endpoint accessed');
-  res.json({ message: 'API v1.5.0 Running', status: 'ok' });
+// Logging middleware
+app.use((req, res, next) => {
+  logger.info(`${req.method} ${req.path}`);
+  next();
 });
 
+// Health check
 app.get('/health', (req, res) => {
   res.json({ status: 'healthy' });
 });
 
-app.post('/data', (req, res) => {
-  const { key, value } = req.body;
-  db.set(key, value);
-  logger.debug('Data stored', { key });
-  res.json({ success: true });
+// API routes
+app.use('/api', articlesRouter);
+app.use('/api', configRouter);
+
+// Root endpoint
+app.get('/', (req, res) => {
+  res.json({ message: 'AutoBlog API v1.0.0', status: 'ok' });
+});
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    error: {
+      code: 'NOT_FOUND',
+      message: 'Endpoint not found',
+    },
+    success: false,
+  });
+});
+
+// Error handler
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  logger.error('Unhandled error', { error: err.message });
+  res.status(500).json({
+    error: {
+      code: 'INTERNAL_ERROR',
+      message: 'Internal server error',
+    },
+    success: false,
+  });
 });
 
 app.listen(PORT, () => {

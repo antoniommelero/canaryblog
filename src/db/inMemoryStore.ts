@@ -126,8 +126,8 @@ class InMemoryStore {
     }
 
     if (filters.tags && filters.tags.length > 0) {
-      const tagSets = filters.tags.map(tag => this.indexes.byTag.get(tag) || new Set());
-      const tagIntersection = tagSets.reduce((acc, set) => this.intersectSets(acc, set), new Set(this.articles.keys()));
+      const tagSets = filters.tags.map(tag => this.indexes.byTag.get(tag) || new Set<string>());
+      const tagIntersection = tagSets.reduce((acc: Set<string>, set) => this.intersectSets(acc, set as Set<string>), new Set(this.articles.keys()));
       articleIds = this.intersectSets(articleIds, tagIntersection);
     }
 
