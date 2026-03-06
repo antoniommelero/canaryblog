@@ -27,7 +27,7 @@ AutoBlog solves the challenge of content safety and quality control for individu
 
 ### FR1: Article Management with Categories and Tags
 Articles are created with mandatory category classification and optional tags for better organization. Each article has configurable character limits and tag limits enforced platform-wide. Articles include descriptive metadata (title, content, author) used to generate URL-friendly slugs combining publication date and title.
-- **Status**: Planned
+- **Status**: Coded
 - **Spec**: [feat-article-management.spec.md](.agents/specs/feat-article-management.spec.md)
 
 ### FR2: Article Lifecycle and Approval Workflow
@@ -59,12 +59,12 @@ These settings apply globally across all articles and authors.
 
 ### TR1: RESTful API Architecture
 Implement a clean REST API with standard HTTP methods (POST, GET, PUT) for article and author management. The API should support filtering, pagination, and proper HTTP status codes with meaningful error responses.
-- **Status**: Planned
+- **Status**: Coded
 - **Spec**: [feat-rest-api-architecture.spec.md](.agents/specs/feat-rest-api-architecture.spec.md)
 
 ### TR2: In-Memory Data Storage
 Use in-memory data structures for persistence during the initial phase (no database required). Data should be properly structured to support efficient queries for articles by author, category, status, and date.
-- **Status**: Planned
+- **Status**: Coded
 - **Spec**: [feat-in-memory-storage.spec.md](.agents/specs/feat-in-memory-storage.spec.md)
 
 ### TR3: External Service Integration Pattern
@@ -79,5 +79,5 @@ Implement comprehensive input validation for:
 - Duplicate slug prevention
 - Character requirements for slugs and identifiers
 Provide clear, actionable error messages for all validation failures.
-- **Status**: Planned
+- **Status**: Coded
 - **Spec**: [feat-input-validation-error-handling.spec.md](.agents/specs/feat-input-validation-error-handling.spec.md)
