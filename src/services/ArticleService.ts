@@ -308,8 +308,10 @@ export class ArticleService {
    * Returns the updated article or null if analysis failed (article remains pending)
    */
   async analyzeAndAutoReview(id: string): Promise<Article | null> {
-    if (!this.securityService) {
-      logger.warn('No security service configured, skipping auto-review', { articleId: id });
+    const config = store.getConfig();
+
+    if (!this.securityService || !config.securityAnalysisEnabled) {
+      logger.warn('Security analysis disabled or no service configured, skipping auto-review', { articleId: id });
       return null;
     }
 
@@ -325,9 +327,16 @@ export class ArticleService {
     }
 
     try {
-      // Analyze content
-      const analysis = await this.securityService.analyzeContent(article.content);
-      const config = store.getConfig();
+      // Create a timeout promise
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('Analysis timeout')), config.analysisTimeoutMs);
+      });
+
+      // Race the analysis against the timeout
+      const analysis = await Promise.race([
+        this.securityService.analyzeContent(article.content),
+        timeoutPromise
+      ]);
 
       // Log analysis result
       logger.info(`Content security analysis completed for article ${id}`, {
@@ -341,10 +350,7 @@ export class ArticleService {
         return this.approveArticle(id, analysis.score);
       } else {
         // Auto-reject if score below threshold
-        return this.rejectArticle(id, 
-          `Content security score ${analysis.score.toFixed(2)} below threshold ${config.minContentSecurityScore}`,
-          analysis.score
-        );
+        return this.rejectArticle(id, `Content security score ${analysis.score.toFixed(2)} below threshold ${config.minContentSecurityScore}`, analysis.score);
       }
     } catch (error) {
       logger.error(`Failed to analyze article ${id}`, { error: (error as Error).message });

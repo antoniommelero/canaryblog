@@ -188,6 +188,33 @@ test.describe('Article Management API', () => {
     expect(data.data.maxTagsPerArticle).toBeDefined();
   });
 
+  test('should get security configuration', async ({ request }) => {
+    const response = await request.get(`${BASE_URL}/config/security`);
+    expect(response.status()).toBe(200);
+    const data = await response.json();
+    expect(data.success).toBe(true);
+    expect(data.data.minContentSecurityScore).toBeDefined();
+    expect(data.data.analysisTimeoutMs).toBeDefined();
+    expect(data.data.securityAnalysisEnabled).toBeDefined();
+  });
+
+  test('should update security configuration', async ({ request }) => {
+    const response = await request.put(`${BASE_URL}/config/security`, {
+      data: {
+        minContentSecurityScore: 0.8,
+        analysisTimeoutMs: 45000,
+        securityAnalysisEnabled: false,
+      },
+    });
+
+    expect(response.status()).toBe(200);
+    const data = await response.json();
+    expect(data.success).toBe(true);
+    expect(data.data.minContentSecurityScore).toBe(0.8);
+    expect(data.data.analysisTimeoutMs).toBe(45000);
+    expect(data.data.securityAnalysisEnabled).toBe(false);
+  });
+
   test('should return validation error for invalid input', async ({ request }) => {
     const response = await request.post(`${BASE_URL}/articles`, {
       data: {

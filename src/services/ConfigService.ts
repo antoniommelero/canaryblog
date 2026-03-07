@@ -50,6 +50,22 @@ export class ConfigService {
             }
         }
 
+        if (updates.analysisTimeoutMs !== undefined) {
+            if (
+                !Number.isInteger(updates.analysisTimeoutMs) ||
+                updates.analysisTimeoutMs < 1000 ||
+                updates.analysisTimeoutMs > 300000
+            ) {
+                throw new Error('analysisTimeoutMs must be between 1000 and 300000 ms');
+            }
+        }
+
+        if (updates.securityAnalysisEnabled !== undefined) {
+            if (typeof updates.securityAnalysisEnabled !== 'boolean') {
+                throw new Error('securityAnalysisEnabled must be a boolean');
+            }
+        }
+
         store.updateConfig(updates);
         logger.info('Configuration updated', updates);
         return store.getConfig();

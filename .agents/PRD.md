@@ -37,7 +37,8 @@ Articles follow a strict state cycle: Draft → Pending → Published/Rejected. 
 
 ### FR3: Automated Content Security Analysis
 When articles are submitted for review, they are sent to an external security analysis service (mock implementation) that returns a toxicity/safety score. The score must meet or exceed a configurable minimum threshold required for publication, enabling automated rejection of unsafe content.
-- **Status**: NotStarted
+- **Status**: Released
+- **Spec**: [feat-content-security-analysis.spec.md](.agents/specs/feat-content-security-analysis.spec.md)
 
 ### FR4: Author Management and Anti-Spam Protection
 Authors are identified by email address and include name and alias properties. Each author can submit multiple articles but is limited by a configurable daily submission threshold to prevent spam and abuse. The system tracks daily submission counts per author.

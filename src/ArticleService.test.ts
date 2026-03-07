@@ -365,4 +365,26 @@ describe('ArticleService', () => {
             }).toThrow('Cannot reject draft article');
         });
     });
+
+    describe('analyzeAndAutoReview', () => {
+        it('should skip analysis if disabled', async () => {
+            const config = store.getConfig();
+            store.updateConfig({ securityAnalysisEnabled: false });
+
+            const article = service.createArticle({
+                title: 'Test',
+                content: 'Content',
+                category: 'tech',
+                authorEmail: 'author@example.com',
+            });
+
+            service.submitForReview(article.id);
+            const result = await service.analyzeAndAutoReview(article.id);
+
+            expect(result).toBeNull();
+
+            // Reset
+            store.updateConfig({ securityAnalysisEnabled: config.securityAnalysisEnabled });
+        });
+    });
 });

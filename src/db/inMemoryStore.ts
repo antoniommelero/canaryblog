@@ -27,6 +27,8 @@ class InMemoryStore {
       maxTagsPerArticle: 10,
       minContentSecurityScore: 0.7,
       maxDailySubmissions: 5,
+      analysisTimeoutMs: 30000,
+      securityAnalysisEnabled: true,
     };
 
     this.indexes = {
@@ -199,6 +201,8 @@ class InMemoryStore {
       maxTagsPerArticle: 10,
       minContentSecurityScore: 0.7,
       maxDailySubmissions: 5,
+      analysisTimeoutMs: 30000,
+      securityAnalysisEnabled: true,
     };
     this.indexes.byCategory.clear();
     this.indexes.byAuthor.clear();

@@ -122,4 +122,89 @@ router.put('/config', (req: Request, res: Response) => {
   }
 });
 
+/**
+ * GET /api/config/security - Get security analysis configuration
+ */
+router.get('/config/security', (req: Request, res: Response) => {
+  try {
+    const config = configService.getConfig();
+    res.json({
+      data: {
+        minContentSecurityScore: config.minContentSecurityScore,
+        analysisTimeoutMs: config.analysisTimeoutMs,
+        securityAnalysisEnabled: config.securityAnalysisEnabled,
+      },
+      success: true,
+    });
+  } catch (error: any) {
+    logger.error('Security config retrieval failed', { error: error.message });
+    res.status(500).json(
+      formatErrorResponse('INTERNAL_ERROR', 'Failed to retrieve security configuration')
+    );
+  }
+});
+
+/**
+ * PUT /api/config/security - Update security analysis configuration
+ */
+router.put('/config/security', (req: Request, res: Response) => {
+  try {
+    const { minContentSecurityScore, analysisTimeoutMs, securityAnalysisEnabled } = req.body;
+    const errors: any[] = [];
+
+    if (minContentSecurityScore !== undefined) {
+      if (typeof minContentSecurityScore !== 'number' || minContentSecurityScore < 0 || minContentSecurityScore > 1) {
+        errors.push({
+          field: 'minContentSecurityScore',
+          message: 'Must be a number between 0 and 1',
+        });
+      }
+    }
+
+    if (analysisTimeoutMs !== undefined) {
+      if (!Number.isInteger(analysisTimeoutMs) || analysisTimeoutMs < 1000 || analysisTimeoutMs > 300000) {
+        errors.push({
+          field: 'analysisTimeoutMs',
+          message: 'Must be an integer between 1000 and 300000 ms',
+        });
+      }
+    }
+
+    if (securityAnalysisEnabled !== undefined) {
+      if (typeof securityAnalysisEnabled !== 'boolean') {
+        errors.push({
+          field: 'securityAnalysisEnabled',
+          message: 'Must be a boolean',
+        });
+      }
+    }
+
+    if (errors.length > 0) {
+      return res.status(400).json(
+        formatErrorResponse('VALIDATION_ERROR', 'Invalid security configuration', errors)
+      );
+    }
+
+    const config = configService.updateConfig({
+      minContentSecurityScore,
+      analysisTimeoutMs,
+      securityAnalysisEnabled,
+    });
+
+    res.json({
+      data: {
+        minContentSecurityScore: config.minContentSecurityScore,
+        analysisTimeoutMs: config.analysisTimeoutMs,
+        securityAnalysisEnabled: config.securityAnalysisEnabled,
+      },
+      success: true,
+    });
+  } catch (error: any) {
+    logger.error('Security config update failed', { error: error.message });
+    res.status(400).json(
+      formatErrorResponse('CONFIG_ERROR', error.message || 'Failed to update security configuration')
+    );
+  }
+});
+
 export default router;

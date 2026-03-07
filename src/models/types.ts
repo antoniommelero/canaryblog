@@ -29,4 +29,6 @@ export interface PlatformConfig {
   minContentSecurityScore: number;
   maxDailySubmissions: number;
   allowedCategories?: string[]; // optional restriction
+  analysisTimeoutMs: number; // timeout for security analysis
+  securityAnalysisEnabled: boolean; // whether to enable automatic analysis
 }

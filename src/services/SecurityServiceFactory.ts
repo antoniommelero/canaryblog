@@ -16,7 +16,7 @@ export class SecurityServiceFactory {
 
     // Use centralized configuration
     const wrapperConfig = {
-      timeout: 2000, // Could be made configurable in future
+      timeout: cfg.analysisTimeoutMs || 30000,
       retries: 2,    // Could be made configurable in future
       fallbackScore: cfg.minContentSecurityScore || 0.5,
     };
