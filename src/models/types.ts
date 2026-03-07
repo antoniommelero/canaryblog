@@ -11,6 +11,10 @@ export interface Article {
   status: ArticleStatus;
   createdAt: string; // ISO timestamp
   updatedAt: string; // ISO timestamp
+  submittedAt?: string; // ISO timestamp when submitted for review
+  score?: number; // content security score
+  reviewedAt?: string; // ISO timestamp when reviewed
+  rejectionReason?: string; // reason for rejection
 }
 
 export interface Author {

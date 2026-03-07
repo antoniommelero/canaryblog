@@ -153,6 +153,26 @@ describe('ArticleService', () => {
             }).toThrow('Cannot update article in pending status');
         });
 
+        it('should allow updating rejected article and reset to draft', () => {
+            const article = service.createArticle({
+                title: 'Test',
+                content: 'Content',
+                category: 'tech',
+                authorEmail: 'author@example.com',
+            });
+
+            service.submitForReview(article.id);
+            service.rejectArticle(article.id, 'Bad content', 0.3);
+
+            const updated = service.updateArticle(article.id, { title: 'Updated Title' });
+
+            expect(updated.status).toBe('draft');
+            expect(updated.title).toBe('Updated Title');
+            expect(updated.score).toBeUndefined();
+            expect(updated.reviewedAt).toBeUndefined();
+            expect(updated.rejectionReason).toBeUndefined();
+        });
+
         it('should throw error if content exceeds max length', () => {
             const article = service.createArticle({
                 title: 'Test',
@@ -230,7 +250,7 @@ describe('ArticleService', () => {
     });
 
     describe('submitForReview', () => {
-        it('should change article status to pending', () => {
+        it('should set submittedAt when submitting for review', () => {
             const article = service.createArticle({
                 title: 'Test',
                 content: 'Content',
@@ -240,6 +260,7 @@ describe('ArticleService', () => {
 
             const submitted = service.submitForReview(article.id);
 
+            expect(submitted.submittedAt).toBeDefined();
             expect(submitted.status).toBe('pending');
         });
 
@@ -292,9 +313,11 @@ describe('ArticleService', () => {
             });
 
             service.submitForReview(article.id);
-            const approved = service.approveArticle(article.id);
+            const approved = service.approveArticle(article.id, 0.9);
 
             expect(approved.status).toBe('published');
+            expect(approved.reviewedAt).toBeDefined();
+            expect(approved.score).toBe(0.9);
         });
 
         it('should throw error if article not pending', () => {
@@ -321,9 +344,12 @@ describe('ArticleService', () => {
             });
 
             service.submitForReview(article.id);
-            const rejected = service.rejectArticle(article.id);
+            const rejected = service.rejectArticle(article.id, 'Test reason', 0.4);
 
             expect(rejected.status).toBe('rejected');
+            expect(rejected.reviewedAt).toBeDefined();
+            expect(rejected.score).toBe(0.4);
+            expect(rejected.rejectionReason).toBe('Test reason');
         });
 
         it('should throw error if article not pending', () => {

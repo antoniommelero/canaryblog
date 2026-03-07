@@ -153,6 +153,32 @@ test.describe('Article Management API', () => {
     expect(data.data.status).toBe('pending');
   });
 
+  test('should get article status', async ({ request }) => {
+    // Create an article
+    const createResponse = await request.post(`${BASE_URL}/articles`, {
+      data: {
+        title: 'Status Test Article',
+        content: 'Content',
+        category: 'test',
+        authorEmail: 'status@example.com',
+      },
+    });
+
+    const created = await createResponse.json();
+    const articleId = created.data.id;
+
+    // Submit for review
+    await request.post(`${BASE_URL}/articles/${articleId}/submit`);
+
+    // Get status
+    const statusResponse = await request.get(`${BASE_URL}/articles/${articleId}/status`);
+    expect(statusResponse.status()).toBe(200);
+    const data = await statusResponse.json();
+    expect(data.success).toBe(true);
+    expect(data.data.status).toBeDefined();
+    expect(data.data.submittedAt).toBeDefined();
+  });
+
   test('should get platform configuration', async ({ request }) => {
     const response = await request.get(`${BASE_URL}/config`);
     expect(response.status()).toBe(200);

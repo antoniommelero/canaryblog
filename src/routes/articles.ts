@@ -269,4 +269,36 @@ router.post('/articles/:id/submit', (req: Request, res: Response) => {
   }
 });
 
+/**
+ * GET /api/articles/:id/status - Get article moderation status
+ */
+router.get('/articles/:id/status', (req: Request, res: Response) => {
+  try {
+    const article = articleService.getArticle(req.params.id);
+
+    if (!article) {
+      return res.status(404).json(
+        formatErrorResponse('NOT_FOUND_ERROR', `Article not found: ${req.params.id}`)
+      );
+    }
+
+    res.json({
+      data: {
+        id: article.id,
+        status: article.status,
+        submittedAt: article.submittedAt,
+        score: article.score,
+        reviewedAt: article.reviewedAt,
+        rejectionReason: article.rejectionReason,
+      },
+      success: true,
+    });
+  } catch (error: any) {
+    logger.error('Article status retrieval failed', { error: error.message });
+    res.status(500).json(
+      formatErrorResponse('INTERNAL_ERROR', 'Failed to retrieve article status')
+    );
+  }
+});
+
 export default router;

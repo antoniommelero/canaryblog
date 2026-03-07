@@ -102,10 +102,13 @@ export class ArticleService {
       throw new Error(`Article not found: ${id}`);
     }
 
-    // Only allow updates to draft articles
-    if (article.status !== 'draft') {
+    // Allow updates to draft and rejected articles; rejected ones get reset to draft
+    let resetToDraft = false;
+    if (article.status === 'rejected') {
+      resetToDraft = true;
+    } else if (article.status !== 'draft') {
       throw new Error(
-        `Cannot update article in ${article.status} status. Only draft articles can be updated.`
+        `Cannot update article in ${article.status} status. Only draft or rejected articles can be updated.`
       );
     }
 
@@ -145,6 +148,12 @@ export class ArticleService {
       ...Object.fromEntries(
         Object.entries(updates).filter(([_, value]) => value !== undefined)
       ),
+      ...(resetToDraft && {
+        status: 'draft' as ArticleStatus,
+        score: undefined,
+        reviewedAt: undefined,
+        rejectionReason: undefined,
+      }),
       updatedAt: new Date().toISOString(),
     };
 
@@ -226,6 +235,7 @@ export class ArticleService {
     const updatedArticle: Article = {
       ...article,
       status: 'pending',
+      submittedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
@@ -238,7 +248,7 @@ export class ArticleService {
   /**
    * Approve article (change status to published)
    */
-  approveArticle(id: string): Article {
+  approveArticle(id: string, score?: number): Article {
     const article = store.getArticle(id);
     if (!article) {
       throw new Error(`Article not found: ${id}`);
@@ -253,6 +263,8 @@ export class ArticleService {
     const updatedArticle: Article = {
       ...article,
       status: 'published',
+      score,
+      reviewedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
@@ -264,7 +276,7 @@ export class ArticleService {
   /**
    * Reject article (change status to rejected)
    */
-  rejectArticle(id: string, reason?: string): Article {
+  rejectArticle(id: string, reason?: string, score?: number): Article {
     const article = store.getArticle(id);
     if (!article) {
       throw new Error(`Article not found: ${id}`);
@@ -279,6 +291,9 @@ export class ArticleService {
     const updatedArticle: Article = {
       ...article,
       status: 'rejected',
+      score,
+      reviewedAt: new Date().toISOString(),
+      rejectionReason: reason,
       updatedAt: new Date().toISOString(),
     };
 
@@ -323,11 +338,12 @@ export class ArticleService {
 
       // Auto-approve if score meets threshold
       if (analysis.score >= config.minContentSecurityScore) {
-        return this.approveArticle(id);
+        return this.approveArticle(id, analysis.score);
       } else {
         // Auto-reject if score below threshold
         return this.rejectArticle(id, 
-          `Content security score ${analysis.score.toFixed(2)} below threshold ${config.minContentSecurityScore}`
+          `Content security score ${analysis.score.toFixed(2)} below threshold ${config.minContentSecurityScore}`,
+          analysis.score
         );
       }
     } catch (error) {

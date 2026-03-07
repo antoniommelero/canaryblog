@@ -32,7 +32,8 @@ Articles are created with mandatory category classification and optional tags fo
 
 ### FR2: Article Lifecycle and Approval Workflow
 Articles follow a strict state cycle: Draft → Pending → Published/Rejected. Authors submit drafts for review, which automatically triggers content analysis. Articles move to Pending state awaiting moderation results, then transition to Published if approved or Rejected if content safety score is insufficient.
-- **Status**: NotStarted
+- **Status**: Released
+- **Spec**: [feat-article-lifecycle.spec.md](.agents/specs/feat-article-lifecycle.spec.md)
 
 ### FR3: Automated Content Security Analysis
 When articles are submitted for review, they are sent to an external security analysis service (mock implementation) that returns a toxicity/safety score. The score must meet or exceed a configurable minimum threshold required for publication, enabling automated rejection of unsafe content.
