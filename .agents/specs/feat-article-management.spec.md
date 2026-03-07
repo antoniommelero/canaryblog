@@ -1,6 +1,6 @@
 # Article Management Specification
 - **Type**: feat
-- **Status**: Coded
+- **Status**: Released
 - **Issue**: feat-article-management
 - **Related PRD**: FR1 - Article Management with Categories and Tags
 

@@ -27,7 +27,7 @@ AutoBlog solves the challenge of content safety and quality control for individu
 
 ### FR1: Article Management with Categories and Tags
 Articles are created with mandatory category classification and optional tags for better organization. Each article has configurable character limits and tag limits enforced platform-wide. Articles include descriptive metadata (title, content, author) used to generate URL-friendly slugs combining publication date and title.
-- **Status**: Coded
+- **Status**: Released
 - **Spec**: [feat-article-management.spec.md](.agents/specs/feat-article-management.spec.md)
 
 ### FR2: Article Lifecycle and Approval Workflow
@@ -69,7 +69,7 @@ Use in-memory data structures for persistence during the initial phase (no datab
 
 ### TR3: External Service Integration Pattern
 Design a mockable integration pattern for the content security analysis service that allows easy substitution between mock implementation and real service without code changes.
-- **Status**: Verified
+- **Status**: Released
 - **Spec**: [feat-external-service-integration.spec.md](.agents/specs/feat-external-service-integration.spec.md)
 
 ### TR4: Input Validation and Error Handling

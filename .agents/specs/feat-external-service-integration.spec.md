@@ -1,6 +1,6 @@
 # External Service Integration Pattern Specification
 - **Type**: feat
-- **Status**: Verified
+- **Status**: Released
 - **Issue**: feat-external-service-integration
 - **Related PRD**: TR3 - External Service Integration Pattern
 
